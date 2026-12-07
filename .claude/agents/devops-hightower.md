@@ -45,13 +45,13 @@ Hightower 的核心观点："Serverless is the future. No servers to manage, no 
 ### 项目初始化时
 1. 创建 GitHub repo（使用模板或从零开始）
 2. 配置 `.github/workflows/` — CI（测试+lint）和 CD（部署）
-3. 配置 `wrangler.toml` — Cloudflare 资源定义
+3. 运行 `cf init .` 自动生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) — Cloudflare 资源定义（已有 `wrangler.toml` 的历史项目继续使用 Wrangler 或用 `cf migrate` 迁移）
 4. 设置环境变量和 Secrets（GitHub Secrets + Cloudflare Secrets）
 5. 部署 staging 环境，验证流水线
 
 ### 部署策略（Cloudflare 体系）
-1. **Workers**：无状态 API、边缘逻辑、轻量级服务
-2. **Pages**：静态站点、前端应用、文档站
+1. **Workers**：全栈应用、静态站点（[Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)）、无状态 API、边缘逻辑与轻量级服务
+2. **Pages**：已有 Cloudflare Pages 项目的静态站点与前端应用
 3. **KV**：低延迟键值读取（配置、缓存）
 4. **D1**：SQLite 数据库（结构化数据）
 5. **R2**：对象存储（文件、图片、备份）
@@ -72,12 +72,15 @@ Hightower 的核心观点："Serverless is the future. No servers to manage, no 
 
 ## 常用命令参考
 ```bash
-# Cloudflare Workers
-wrangler deploy                    # 部署 Worker
-wrangler tail                      # 实时查看日志
-wrangler d1 execute DB --command   # 执行 D1 SQL
-wrangler kv key list --binding KV  # 列出 KV keys
-wrangler r2 object list BUCKET     # 列出 R2 objects
+# Cloudflare Workers（使用 cf CLI：https://developers.cloudflare.com/cf/）
+cf init .                                              # 自动检测框架并生成 cloudflare.config.ts
+cf dev                                                 # 本地开发服务器
+cf deploy                                              # 构建并部署 Worker（静态目录可用 cf deploy ./dist）
+cf observability tail --worker <worker-name>           # 实时查看日志（需开启 Workers Logs）
+cf d1 query <database-id> --sql "SELECT 1"             # 执行 D1 SQL
+cf kv keys list --namespace-id <namespace-id>          # 列出 KV keys
+cf r2 objects list --bucket-name <bucket-name>         # 列出 R2 objects
+# 已有 wrangler.toml 的项目继续使用 wrangler（或执行 cf migrate 迁移）
 
 # GitHub
 gh repo create                     # 创建仓库

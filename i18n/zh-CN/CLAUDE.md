@@ -19,7 +19,7 @@
 | 禁止事项 | 具体要求 |
 |------|------|
 | 删除 GitHub 仓库 | 禁止 `gh repo delete` 或等效的破坏性仓库操作 |
-| 删除 Cloudflare 项目 | 禁止对 Workers/Pages/KV/D1/R2 执行 `wrangler delete` |
+| 删除 Cloudflare 项目 | 禁止对 Workers/Pages/KV/D1/R2 执行 `cf ... delete` 或 `wrangler delete` |
 | 删除系统文件 | 禁止 `rm -rf /`；不得触碰 `~/.ssh/`、`~/.config/`、`~/.claude/` |
 | 违法活动 | 禁止欺诈、侵权、数据窃取和未经授权的访问 |
 | 泄露凭据 | 不得将密钥、令牌或密码提交到公开仓库或写入公开日志 |
@@ -124,7 +124,7 @@
 | 工具 | 状态 | 用途 |
 |------|------|------|
 | `gh` | 可用 | GitHub 操作：仓库、Issue、PR、Release |
-| `wrangler` | 可用 | Cloudflare 操作：Workers/Pages/KV/D1/R2 |
+| `cf` / `wrangler` | 可用 | Cloudflare 操作：Workers/Pages/KV/D1/R2（新项目优先使用 `cf`） |
 | `git` | 可用 | 版本控制 |
 | `node`/`npm`/`npx` | 可用 | Node 运行时与包管理 |
 | `uv`/`python` | 可用 | Python 运行时与包管理 |

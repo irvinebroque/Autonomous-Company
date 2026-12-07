@@ -11,7 +11,7 @@ Deploy and manage cloud infrastructure across Cloudflare, Docker, Google Cloud, 
 
 ## When to Use
 
-- Deploy serverless apps to Cloudflare Workers/Pages
+- Deploy serverless apps, static sites, and full-stack apps to Cloudflare Workers (or existing Cloudflare Pages projects)
 - Containerize apps with Docker, Docker Compose
 - Manage GCP with gcloud CLI (Cloud Run, GKE, Cloud SQL)
 - Kubernetes cluster management (kubectl, Helm)
@@ -24,20 +24,26 @@ Deploy and manage cloud infrastructure across Cloudflare, Docker, Google Cloud, 
 | Need | Choose |
 |------|--------|
 | Sub-50ms latency globally | Cloudflare Workers |
+| Static site + API | Cloudflare Workers ([Static Assets](https://developers.cloudflare.com/workers/static-assets/)) |
 | Large file storage (zero egress) | Cloudflare R2 |
 | SQL database (global reads) | Cloudflare D1 |
 | Containerized workloads | Docker + Cloud Run/GKE |
 | Enterprise Kubernetes | GKE |
 | Managed relational DB | Cloud SQL |
-| Static site + API | Cloudflare Pages |
 | Container orchestration | Kubernetes |
 | Package management for K8s | Helm |
 
 ## Quick Start
 
+For new Cloudflare Workers, static sites, and full-stack apps, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`). Run `cf init my-worker` for a new Worker or `cf init .` in an existing project to auto-detect your framework and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (existing `wrangler.toml`/`wrangler.jsonc` projects keep using Wrangler or convert with `cf migrate`).
+
 ```bash
-# Cloudflare Worker
-wrangler init my-worker && cd my-worker && wrangler deploy
+# New Cloudflare Worker (or run `cf init .` inside an existing frontend/full-stack project)
+cf init my-worker && cd my-worker && cf dev
+cf deploy
+
+# Deploy a prebuilt static output directory directly to Workers Static Assets
+cf deploy ./dist
 
 # Docker
 docker build -t myapp . && docker run -p 3000:3000 myapp
@@ -87,11 +93,12 @@ All files below are in this skill’s `references/` directory.
 **Security:** Non-root containers, RBAC, secrets in env vars, image scanning
 **Performance:** Multi-stage builds, edge caching, resource limits
 **Cost:** R2 for large egress, caching, right-size resources
-**Development:** Docker Compose local dev, wrangler dev, version control IaC
+**Development:** Docker Compose local dev, `cf dev`, version control IaC
 
 ## Resources
 
-- Cloudflare: https://developers.cloudflare.com
+- Cloudflare CLI & Workers: https://developers.cloudflare.com/cf/
+- Cloudflare Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
 - Docker: https://docs.docker.com
 - GCP: https://cloud.google.com/docs
 - Kubernetes: https://kubernetes.io/docs

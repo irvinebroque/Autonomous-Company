@@ -21,8 +21,9 @@ Cloudflare Developer Platform: comprehensive edge computing ecosystem for full-s
 
 ### Key Components
 
-**Workers** - Serverless functions on edge
+**Workers** - Serverless functions & static assets on the edge
 - HTTP/scheduled/queue/email handlers
+- Static Assets & full-stack frameworks (Vite, Astro, SvelteKit, React Router, Next.js via [vinext](https://vinext.dev/))
 - JavaScript/TypeScript/Python/Rust support
 - Max 50ms CPU (free), 30s (paid)
 - 128MB memory limit
@@ -85,15 +86,9 @@ Cloudflare Developer Platform: comprehensive edge computing ecosystem for full-s
 
 ```
 ┌─────────────────────────────────────────┐
-│    Cloudflare Pages (Frontend)          │
-│    Next.js / Remix / Astro               │
-└──────────────────┬──────────────────────┘
-                   │
-┌──────────────────▼──────────────────────┐
-│    Workers (API Layer)                   │
-│    - Routing                             │
-│    - Authentication                      │
-│    - Business logic                      │
+│  Cloudflare Workers (Static Assets+API) │
+│  - Static frontend (Vite/Astro/vinext)  │
+│  - API routing, auth, business logic    │
 └─┬──────┬──────┬──────┬──────┬───────────┘
   │      │      │      │      │
   ▼      ▼      ▼      ▼      ▼
@@ -130,98 +125,117 @@ export default {
 };
 ```
 
-## Wrangler CLI Essentials
+## Cloudflare CLI (`cf`) Essentials
 
-### Installation
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for new Cloudflare Workers, static sites, full-stack frameworks, and Cloudflare API resource management. `cf init` automatically detects your framework or built static output directory and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). (For existing projects that already have a `wrangler.toml` or `wrangler.jsonc`, keep using Wrangler or convert with `cf migrate`.)
+
+### Installation & Auto-Configuration
 ```bash
-npm install -g wrangler
-wrangler login
-wrangler init my-worker
+npm install --global cf
+cf auth login
+cf init my-worker                # Scaffold a new Worker project
+cf init .                        # Auto-configure an existing frontend/full-stack project
 ```
 
 ### Core Commands
 ```bash
 # Development
-wrangler dev                    # Local dev server
-wrangler dev --remote          # Dev on real edge
+cf dev                           # Local dev server (Local Explorer at /cdn-cgi/local/explorer)
+cf dev --port 8788               # Custom local port
 
-# Deployment
-wrangler deploy                # Deploy to production
-wrangler deploy --dry-run      # Preview changes
+# Build & Deployment
+cf build                         # Build to .cloudflare/output/v1/
+cf deploy                        # Build and deploy to production
+cf deploy --dry-run              # Build and validate without uploading
+cf deploy ./dist                 # Deploy a prebuilt static output directory directly
+cf previews deploy               # Deploy a Worker Preview for the current branch
 
-# Logs
-wrangler tail                  # Real-time logs
-wrangler tail --format pretty  # Formatted logs
+# CI / Prebuilt Deploy (with CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID)
+npx cf build
+npx cf deploy --prebuilt --mode production
 
-# Versions
-wrangler deployments list      # List deployments
-wrangler rollback [version]    # Rollback
+# Logs (requires Workers Logs enabled)
+cf observability tail --worker my-worker
+
+# Versions & Deployments
+cf workers deployments list --worker my-worker
+cf workers versions create
 
 # Secrets
-wrangler secret put SECRET_NAME
-wrangler secret list
+cf workers secrets update SECRET_NAME --worker my-worker --text "secret-value"
+cf workers secrets list --worker my-worker
+# Or upload multiple secrets with a deploy:
+cf deploy --secrets-file .env.production
+
+# Agent Command Discovery
+cf cli search "create a D1 database"
+cf schema d1 create
 ```
 
 ### Resource Management
 ```bash
 # D1
-wrangler d1 create my-db
-wrangler d1 execute my-db --file=schema.sql
+cf d1 create --name my-db
+cf d1 migrations apply <DATABASE_ID>
+cf d1 query <DATABASE_ID> --sql "SELECT 1"
 
 # KV
-wrangler kv:namespace create MY_KV
-wrangler kv:key put --binding=MY_KV "key" "value"
+cf kv namespaces create --title MY_KV
+cf kv keys put my-key --namespace-id <NAMESPACE_ID> --body "value"
+cf kv keys list --namespace-id <NAMESPACE_ID>
 
 # R2
-wrangler r2 bucket create my-bucket
-wrangler r2 object put my-bucket/file.txt --file=./file.txt
+cf r2 buckets create --name my-bucket
+cf r2 objects put file.txt --bucket-name my-bucket --file ./file.txt
+cf r2 objects list --bucket-name my-bucket
 ```
 
-## Configuration (wrangler.toml)
+## Configuration (`cloudflare.config.ts`)
 
-```toml
-name = "my-worker"
-main = "src/index.ts"
-compatibility_date = "2024-01-01"
+Run `cf init my-worker` or `cf init .` to generate `cloudflare.config.ts` automatically rather than authoring it by hand. Projects using `cloudflare.config.ts` require `"type": "module"` in `package.json` and `cf` installed as a devDependency (`npm install --save-dev cf`). Static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or `cf deploy ./dist` — `worker.assets` configures runtime routing only (there is no `assets.directory` field in `cloudflare.config.ts`).
 
-# Environment variables
-[vars]
-ENVIRONMENT = "production"
+Customize the generated file to declare typed bindings, Durable Object exports, triggers, or asset routing:
 
-# D1 Database
-[[d1_databases]]
-binding = "DB"
-database_name = "my-database"
-database_id = "YOUR_DATABASE_ID"
+```typescript
+import { bindings, defineConfig, exports, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
-# KV Namespace
-[[kv_namespaces]]
-binding = "KV"
-id = "YOUR_NAMESPACE_ID"
-
-# R2 Bucket
-[[r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "my-bucket"
-
-# Durable Objects
-[[durable_objects.bindings]]
-name = "COUNTER"
-class_name = "Counter"
-script_name = "my-worker"
-
-# Queues
-[[queues.producers]]
-binding = "MY_QUEUE"
-queue = "my-queue"
-
-# Workers AI
-[ai]
-binding = "AI"
-
-# Cron triggers
-[triggers]
-crons = ["0 0 * * *"]
+export default defineConfig({
+	worker: {
+		name: "my-worker",
+		entrypoint,
+		compatibilityDate: "2026-11-27",
+		// Runtime routing for built static assets (optional)
+		assets: {
+			notFoundHandling: "single-page-application",
+			runWorkerFirst: ["/api/*"],
+		},
+		env: {
+			// Environment variables
+			ENVIRONMENT: bindings.text("production"),
+			// D1 Database
+			DB: bindings.d1({ name: "my-database", id: "YOUR_DATABASE_ID" }),
+			// KV Namespace
+			KV: bindings.kv({ id: "YOUR_NAMESPACE_ID" }),
+			// R2 Bucket
+			R2_BUCKET: bindings.r2({ name: "my-bucket" }),
+			// Durable Objects
+			COUNTER: bindings.durableObject({
+				worker: "my-worker",
+				exportName: "Counter",
+			}),
+			// Queues
+			MY_QUEUE: bindings.queue({ name: "my-queue" }),
+			// Workers AI
+			AI: bindings.ai(),
+		},
+		exports: {
+			Counter: exports.durableObject({ storage: "sqlite" }),
+		},
+		// Cron triggers
+		triggers: [triggers.scheduled({ schedule: "0 0 * * *" })],
+	},
+});
 ```
 
 ## Best Practices
@@ -234,8 +248,8 @@ crons = ["0 0 * * *"]
 - Stream large responses
 
 ### Security
-- Use `wrangler secret` for API keys
-- Separate production/staging/development environments
+- Use `cf workers secrets update` or `cf deploy --secrets-file` for API keys
+- Separate production/staging/development modes (`--mode`)
 - Validate user input
 - Implement rate limiting (KV or Durable Objects)
 - Configure proper CORS headers
@@ -260,12 +274,16 @@ crons = ["0 0 * * *"]
 | Strong consistency | Durable Objects |
 | Zero egress costs | R2 |
 | AI inference | Workers AI |
-| Static site hosting | Pages |
+| Static site & full-stack hosting | Workers (Static Assets); Pages for existing Pages projects |
 
 ## Resources
 
 - Docs: https://developers.cloudflare.com
-- Wrangler: https://developers.cloudflare.com/workers/wrangler/
+- `cf` CLI: https://developers.cloudflare.com/cf/
+- `cloudflare.config.ts`: https://developers.cloudflare.com/cf/projects/cloudflare-config/
+- Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
+- Workers Builds (Git CI/CD): https://developers.cloudflare.com/workers/ci-cd/builds/
+- Wrangler (existing Wrangler projects): https://developers.cloudflare.com/workers/wrangler/
 - Discord: https://discord.cloudflare.com
 - Examples: https://developers.cloudflare.com/workers/examples/
 - Status: https://www.cloudflarestatus.com

@@ -258,7 +258,7 @@ export default {
 - Keep Workers <1MB bundled
 - Remove unused dependencies
 - Use code splitting
-- Check with: `wrangler deploy --dry-run --outdir=dist`
+- Check bundle size & startup profile with: `cf workers check` (or `cf deploy --dry-run`)
 
 ### Cold Starts
 - Minimize initialization code
@@ -279,17 +279,17 @@ export default {
 ## Monitoring & Debugging
 
 ```bash
-# Real-time logs
-wrangler tail --format pretty
+# Real-time logs (requires Workers Logs enabled)
+cf observability tail --worker my-worker
 
-# Filter by status
-wrangler tail --status error
+# Filter by errors
+cf observability tail --worker my-worker --filters '{"filterCombination":"and","filters":[{"key":"$metadata.level","type":"string","operation":"eq","value":"error"}]}'
 
 # Check deployments
-wrangler deployments list
+cf workers deployments list --worker my-worker
 
-# Rollback
-wrangler rollback [version-id]
+# Roll back by deploying a previous version ID
+cf workers deployments create --worker my-worker --strategy percentage --versions '[{"version_id":"<VERSION_ID>","percentage":100}]'
 ```
 
 ## Production Checklist
@@ -297,7 +297,7 @@ wrangler rollback [version-id]
 - [ ] Multi-stage error handling implemented
 - [ ] Rate limiting configured
 - [ ] Caching strategy in place
-- [ ] Secrets managed with `wrangler secret`
+- [ ] Secrets managed with `cf workers secrets update` or `cf deploy --secrets-file` (declared via `bindings.secret()` in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/))
 - [ ] Health checks implemented
 - [ ] Monitoring alerts configured
 - [ ] Session reuse for browser rendering

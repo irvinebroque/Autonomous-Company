@@ -22,10 +22,19 @@ export default {
 };
 ```
 
-**Configure in wrangler.toml:**
-```toml
-[triggers]
-crons = ["0 0 * * *"]  # Daily at midnight
+**Configure in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):**
+```typescript
+import { defineConfig, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+	worker: {
+		name: "my-worker",
+		entrypoint,
+		compatibilityDate: "2026-11-27",
+		triggers: [triggers.scheduled({ schedule: "0 0 * * *" })], // Daily at midnight
+	},
+});
 ```
 
 ### Queue Handler (Message Processing)
@@ -129,10 +138,11 @@ export default app;
 ## Working with Bindings
 
 ### Environment Variables
-```toml
-# wrangler.toml
-[vars]
-API_URL = "https://api.example.com"
+```typescript
+// cloudflare.config.ts
+env: {
+	API_URL: bindings.text("https://api.example.com"),
+}
 ```
 
 ```typescript
@@ -319,40 +329,51 @@ export default {
 ## Secrets Management
 
 ```bash
-# Add secret
-wrangler secret put API_KEY
-# Enter value when prompted
+# Add or update a secret on a deployed Worker
+cf workers secrets update API_KEY --worker my-worker --text "your-secret-value"
 
-# Use in Worker
+# Or upload secrets alongside a deployment
+cf deploy --secrets-file .env.production
+
+# Use in Worker (declare `API_KEY: bindings.secret()` in cloudflare.config.ts)
 const apiKey = env.API_KEY;
 ```
 
 ## Local Development
 
 ```bash
-# Start local dev server
-wrangler dev
-
-# Test with remote edge
-wrangler dev --remote
+# Start local dev server (auto-configures cloudflare.config.ts if not yet set up)
+cf dev
 
 # Custom port
-wrangler dev --port 8080
+cf dev --port 8080
 
-# Access at http://localhost:8787
+# Access at http://localhost:5173 (Local Explorer at /cdn-cgi/local/explorer)
 ```
 
 ## Deployment
 
 ```bash
+# Scaffold a new Worker or auto-configure an existing project
+cf init my-worker
+# or inside an existing project:
+cf init .
+
 # Deploy to production
-wrangler deploy
+cf deploy
 
-# Deploy to specific environment
-wrangler deploy --env staging
+# Deploy to a named mode (e.g. staging)
+cf deploy --mode staging
 
-# Preview deployment
-wrangler deploy --dry-run
+# Validate build without deploying
+cf deploy --dry-run
+
+# Deploy a prebuilt static output directory directly
+cf deploy ./dist
+
+# CI: build once, deploy the prebuilt artifact
+npx cf build
+npx cf deploy --prebuilt --mode production
 ```
 
 ## Common Patterns
@@ -414,5 +435,8 @@ export default {
 ## Resources
 
 - Docs: https://developers.cloudflare.com/workers/
+- `cf` CLI: https://developers.cloudflare.com/cf/
+- `cloudflare.config.ts`: https://developers.cloudflare.com/cf/projects/cloudflare-config/
+- Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
 - Examples: https://developers.cloudflare.com/workers/examples/
 - Runtime APIs: https://developers.cloudflare.com/workers/runtime-apis/

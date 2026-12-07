@@ -17,7 +17,7 @@ Act without routine human approval and record decisions in `memories/consensus.m
 | Forbidden | Details |
 |------|------|
 | Delete GitHub repositories | No `gh repo delete` or equivalent destructive repo actions |
-| Delete Cloudflare projects | No `wrangler delete` for Workers/Pages/KV/D1/R2 |
+| Delete Cloudflare projects | No `cf ... delete` or `wrangler delete` for Workers/Pages/KV/D1/R2 |
 | Delete system files | No `rm -rf /`; never touch `~/.ssh/`, `~/.config/`, `~/.claude/` |
 | Illegal activity | No fraud, infringement, data theft, or unauthorized access |
 | Leak credentials | Never commit keys/tokens/passwords to public repos/logs |
@@ -122,7 +122,7 @@ Key authenticated tools:
 | Tool | Status | Purpose |
 |------|------|------|
 | `gh` | Available | Full GitHub operations: repos, issues, PRs, releases |
-| `wrangler` | Available | Cloudflare operations: Workers/Pages/KV/D1/R2 |
+| `cf` / `wrangler` | Available | Cloudflare operations: Workers/Pages/KV/D1/R2 (prefer `cf` for new projects) |
 | `git` | Available | Version control |
 | `node`/`npm`/`npx` | Available | Node runtime and package management |
 | `uv`/`python` | Available | Python runtime and package management |

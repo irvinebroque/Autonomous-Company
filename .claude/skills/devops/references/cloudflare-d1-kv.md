@@ -5,16 +5,20 @@
 ### Setup
 ```bash
 # Create database
-wrangler d1 create my-database
+cf d1 create --name my-database
 
-# Add to wrangler.toml
-[[d1_databases]]
-binding = "DB"
-database_name = "my-database"
-database_id = "YOUR_DATABASE_ID"
+# Apply migrations (from ./migrations/*.sql) or run SQL
+cf d1 migrations apply <DATABASE_ID>
+cf d1 query <DATABASE_ID> --sql "SELECT 1"
+```
 
-# Apply schema
-wrangler d1 execute my-database --file=./schema.sql
+Add the binding in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
+
+```typescript
+// cloudflare.config.ts
+env: {
+	DB: bindings.d1({ name: "my-database", id: "YOUR_DATABASE_ID" }),
+}
 ```
 
 ### Usage
@@ -52,12 +56,16 @@ const { results } = await env.DB.prepare("SELECT * FROM users").all();
 ### Setup
 ```bash
 # Create namespace
-wrangler kv:namespace create MY_KV
+cf kv namespaces create --title MY_KV
+```
 
-# Add to wrangler.toml
-[[kv_namespaces]]
-binding = "KV"
-id = "YOUR_NAMESPACE_ID"
+Add the binding in `cloudflare.config.ts`:
+
+```typescript
+// cloudflare.config.ts
+env: {
+	KV: bindings.kv({ id: "YOUR_NAMESPACE_ID" }),
+}
 ```
 
 ### Usage

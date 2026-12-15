@@ -258,7 +258,7 @@ export default {
 - Keep Workers <1MB bundled
 - Remove unused dependencies
 - Use code splitting
-- Check bundle size & startup profile with: `cf workers check` (or `cf deploy --dry-run`)
+- Check bundle size with `cf deploy --dry-run` and profile startup with `cf workers check`
 
 ### Cold Starts
 - Minimize initialization code

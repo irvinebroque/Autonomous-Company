@@ -139,7 +139,7 @@ export default app;
 
 ### Environment Variables
 ```typescript
-// cloudflare.config.ts
+// worker.env in cloudflare.config.ts (import { bindings } from "cf/config")
 env: {
 	API_URL: bindings.text("https://api.example.com"),
 }
@@ -330,7 +330,7 @@ export default {
 
 ```bash
 # Add or update a secret on a deployed Worker
-cf workers secrets update API_KEY --worker my-worker --text "your-secret-value"
+cf workers secrets update API_KEY --worker my-worker --type secret_text --text "your-secret-value"
 
 # Or upload secrets alongside a deployment
 cf deploy --secrets-file .env.production
@@ -348,32 +348,31 @@ cf dev
 # Custom port
 cf dev --port 8080
 
-# Access at http://localhost:5173 (Local Explorer at /cdn-cgi/local/explorer)
+# Open the URL printed by cf dev (Local Explorer at /cdn-cgi/local/explorer)
 ```
 
 ## Deployment
 
 ```bash
 # Scaffold a new Worker or auto-configure an existing project
-cf init my-worker
-# or inside an existing project:
-cf init .
+cf init my-worker && cd my-worker
+# Or, inside an existing project: cf init .
 
 # Deploy to production
 cf deploy
 
-# Deploy to a named mode (e.g. staging)
+# Only if the config selects a distinct staging Worker for this mode
 cf deploy --mode staging
 
 # Validate build without deploying
 cf deploy --dry-run
 
-# Deploy a prebuilt static output directory directly
+# Alternative for a static-only project without a Worker entrypoint
 cf deploy ./dist
 
 # CI: build once, deploy the prebuilt artifact
 npx cf build
-npx cf deploy --prebuilt --mode production
+npx cf deploy --prebuilt
 ```
 
 ## Common Patterns

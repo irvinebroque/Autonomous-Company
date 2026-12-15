@@ -35,14 +35,15 @@ Deploy and manage cloud infrastructure across Cloudflare, Docker, Google Cloud, 
 
 ## Quick Start
 
-For new Cloudflare Workers, static sites, and full-stack apps, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`). Run `cf init my-worker` for a new Worker or `cf init .` in an existing project to auto-detect your framework and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (existing `wrangler.toml`/`wrangler.jsonc` projects keep using Wrangler or convert with `cf migrate`).
+For Cloudflare Workers, static sites, and full-stack apps, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf@latest` on a current Node.js LTS). Run `cf init my-worker` for a new Worker or `cf init .` in an existing project to auto-detect your framework and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (existing `wrangler.toml`/`wrangler.jsonc` projects keep using Wrangler or convert with `cf migrate`).
 
 ```bash
+cf auth login  # Interactive setup; in CI use CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 # New Cloudflare Worker (or run `cf init .` inside an existing frontend/full-stack project)
 cf init my-worker && cd my-worker && cf dev
 cf deploy
 
-# Deploy a prebuilt static output directory directly to Workers Static Assets
+# Alternatively, from a static site project with no server-side code
 cf deploy ./dist
 
 # Docker

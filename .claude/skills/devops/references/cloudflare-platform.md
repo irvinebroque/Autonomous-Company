@@ -127,14 +127,14 @@ export default {
 
 ## Cloudflare CLI (`cf`) Essentials
 
-Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for new Cloudflare Workers, static sites, full-stack frameworks, and Cloudflare API resource management. `cf init` automatically detects your framework or built static output directory and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). (For existing projects that already have a `wrangler.toml` or `wrangler.jsonc`, keep using Wrangler or convert with `cf migrate`.)
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for Cloudflare Workers, static sites, full-stack frameworks, and Cloudflare API resource management. `cf init` automatically detects your framework or built static output directory and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). (For existing projects that already have a `wrangler.toml` or `wrangler.jsonc`, keep using Wrangler or convert with `cf migrate`.)
 
 ### Installation & Auto-Configuration
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf auth login
-cf init my-worker                # Scaffold a new Worker project
-cf init .                        # Auto-configure an existing frontend/full-stack project
+cf init my-worker && cd my-worker  # Scaffold and enter a new Worker project
+# Or, in an existing frontend/full-stack project: cf init .
 ```
 
 ### Core Commands
@@ -147,12 +147,12 @@ cf dev --port 8788               # Custom local port
 cf build                         # Build to .cloudflare/output/v1/
 cf deploy                        # Build and deploy to production
 cf deploy --dry-run              # Build and validate without uploading
-cf deploy ./dist                 # Deploy a prebuilt static output directory directly
+cf deploy ./dist                 # Alternative for static-only projects without a Worker entrypoint
 cf previews deploy               # Deploy a Worker Preview for the current branch
 
 # CI / Prebuilt Deploy (with CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID)
 npx cf build
-npx cf deploy --prebuilt --mode production
+npx cf deploy --prebuilt
 
 # Logs (requires Workers Logs enabled)
 cf observability tail --worker my-worker
@@ -162,7 +162,7 @@ cf workers deployments list --worker my-worker
 cf workers versions create
 
 # Secrets
-cf workers secrets update SECRET_NAME --worker my-worker --text "secret-value"
+cf workers secrets update SECRET_NAME --worker my-worker --type secret_text --text "secret-value"
 cf workers secrets list --worker my-worker
 # Or upload multiple secrets with a deploy:
 cf deploy --secrets-file .env.production
@@ -192,7 +192,7 @@ cf r2 objects list --bucket-name my-bucket
 
 ## Configuration (`cloudflare.config.ts`)
 
-Run `cf init my-worker` or `cf init .` to generate `cloudflare.config.ts` automatically rather than authoring it by hand. Projects using `cloudflare.config.ts` require `"type": "module"` in `package.json` and `cf` installed as a devDependency (`npm install --save-dev cf`). Static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or `cf deploy ./dist` — `worker.assets` configures runtime routing only (there is no `assets.directory` field in `cloudflare.config.ts`).
+Run `cf init my-worker` or `cf init .` to generate `cloudflare.config.ts` automatically rather than authoring it by hand. Use `"type": "module"` in `package.json` and install `cf` as a devDependency (`npm install --save-dev cf@latest`). Static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or `cf deploy ./dist` — `worker.assets` configures runtime routing only (there is no `assets.directory` field in `cloudflare.config.ts`).
 
 Customize the generated file to declare typed bindings, Durable Object exports, triggers, or asset routing:
 
@@ -249,7 +249,7 @@ export default defineConfig({
 
 ### Security
 - Use `cf workers secrets update` or `cf deploy --secrets-file` for API keys
-- Separate production/staging/development modes (`--mode`)
+- Use `--mode` with a mode-aware config that selects distinct Worker names for staging and production
 - Validate user input
 - Implement rate limiting (KV or Durable Objects)
 - Configure proper CORS headers

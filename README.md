@@ -337,7 +337,7 @@ Agents may report unresolved P1 blockers, but must preserve existing P1 entries 
 `CLAUDE.md` gives agents the following behavioral rules. They complement specific framework checks, but are not a general command-denial mechanism or a guarantee that every agent action is blocked when it violates a rule:
 
 - Do not delete GitHub repos (`gh repo delete`)
-- Do not delete Cloudflare projects (`wrangler delete`)
+- Do not delete Cloudflare projects (`cf ... delete` / `wrangler delete`)
 - Do not delete system directories (`~/.ssh/`, `~/.config/`, etc.)
 - Do not perform illegal activity
 - Do not leak credentials into public repositories
@@ -416,7 +416,7 @@ autonomous-company/
 | `make` | Start/stop/monitor command entry (WSL/macOS) |
 | `jq` | Recommended for log processing |
 | `gh` | Optional, GitHub CLI |
-| `wrangler` | Optional, Cloudflare CLI |
+| `cf` / `wrangler` | Optional, Cloudflare CLI (prefer `cf` for new projects) |
 
 </details>
 

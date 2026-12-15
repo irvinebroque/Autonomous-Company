@@ -339,7 +339,7 @@ Autonomous-Company 并非简单调用 LLM API，而是一个高度解耦的 **�
 `CLAUDE.md` 向智能体提供以下行为规则。它们与框架的特定检查共同使用，但不是通用命令拦截机制，也不保证每次违反规则的操作都被阻止：
 
 - 不得删除 GitHub 仓库（`gh repo delete`）
-- 不得删除 Cloudflare 项目（`wrangler delete`）
+- 不得删除 Cloudflare 项目（`cf ... delete` / `wrangler delete`）
 - 不得删除系统文件（`~/.ssh/`、`~/.config/` 等）
 - 不得进行非法活动
 - 不得泄露凭证到公开仓库
@@ -418,7 +418,7 @@ autonomous-company/
 | `make` | 启停与监控命令入口（WSL/macOS） |
 | `jq` | 推荐，辅助处理日志 |
 | `gh` | 可选，GitHub CLI |
-| `wrangler` | 可选，Cloudflare CLI |
+| `cf` / `wrangler` | 可选，Cloudflare CLI（新项目优先使用 `cf`） |
 
 </details>
 

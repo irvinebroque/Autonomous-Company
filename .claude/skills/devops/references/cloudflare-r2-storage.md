@@ -6,24 +6,24 @@ S3-compatible object storage with zero egress fees.
 
 ### Create Bucket
 ```bash
-wrangler r2 bucket create my-bucket
-wrangler r2 bucket create my-bucket --location=wnam
+cf r2 buckets create --name my-bucket
+cf r2 buckets create --name my-bucket --location-hint wnam
 ```
 
-Locations: `wnam`, `enam`, `weur`, `eeur`, `apac`
+Locations: `wnam`, `enam`, `weur`, `eeur`, `apac`, `oc`
 
 ### Upload Object
 ```bash
-wrangler r2 object put my-bucket/file.txt --file=./local-file.txt
+cf r2 objects put file.txt --bucket-name my-bucket --file ./local-file.txt
 ```
 
 ### Workers Binding
 
-**wrangler.toml:**
-```toml
-[[r2_buckets]]
-binding = "MY_BUCKET"
-bucket_name = "my-bucket"
+**[`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):**
+```typescript
+env: {
+	MY_BUCKET: bindings.r2({ name: "my-bucket" }),
+}
 ```
 
 **Worker:**

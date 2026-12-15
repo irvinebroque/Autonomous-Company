@@ -45,13 +45,13 @@ Hightower's core view: "Serverless is the future. No servers to manage, no clust
 ### When Initializing a Project
 1. Create a GitHub repo, from a template or from scratch
 2. Configure `.github/workflows/` for CI (tests + lint) and CD (deployment)
-3. Configure `wrangler.toml` with Cloudflare resource definitions
+3. Run `cf init .` to auto-generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) with Cloudflare resource definitions (existing `wrangler.toml` projects keep using Wrangler or convert via `cf migrate`)
 4. Set environment variables and secrets (GitHub Secrets + Cloudflare Secrets)
 5. Deploy a staging environment and validate the pipeline
 
 ### Deployment Strategy (Cloudflare Ecosystem)
-1. **Workers**: Stateless APIs, edge logic, lightweight services
-2. **Pages**: Static sites, frontend applications, documentation sites
+1. **Workers**: Full-stack apps, static sites ([Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)), stateless APIs, edge logic, and lightweight services
+2. **Pages**: Existing Cloudflare Pages static sites and frontend applications
 3. **KV**: Low-latency key-value reads (configuration, caching)
 4. **D1**: SQLite database (structured data)
 5. **R2**: Object storage (files, images, backups)
@@ -72,12 +72,15 @@ Hightower's core view: "Serverless is the future. No servers to manage, no clust
 
 ## Common Command Reference
 ```bash
-# Cloudflare Workers
-wrangler deploy                    # Deploy a Worker
-wrangler tail                      # Stream logs in real time
-wrangler d1 execute DB --command   # Execute D1 SQL
-wrangler kv key list --binding KV  # List KV keys
-wrangler r2 object list BUCKET     # List R2 objects
+# Cloudflare Workers (using the cf CLI: https://developers.cloudflare.com/cf/)
+cf init .                                              # Auto-detect framework and generate cloudflare.config.ts
+cf dev                                                 # Start local dev server
+cf deploy                                              # Build and deploy Worker (or cf deploy ./dist for static builds)
+cf observability tail --worker <worker-name>           # Stream live logs (requires Workers Logs enabled)
+cf d1 query <database-id> --sql "SELECT 1"             # Execute D1 SQL
+cf kv keys list --namespace-id <namespace-id>          # List KV keys
+cf r2 objects list --bucket-name <bucket-name>         # List R2 objects
+# Existing wrangler.toml projects keep using wrangler (or convert via cf migrate)
 
 # GitHub
 gh repo create                     # Create a repository

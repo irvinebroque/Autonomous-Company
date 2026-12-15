@@ -4,7 +4,7 @@
   ".claude/agents/cfo-campbell.md": "63186e51dad6191930907dd8f0847fa8d78080c43f3d9d1576629c30b5f01545",
   ".claude/agents/critic-munger.md": "18270c98c00b8b66b8e5680baf6760182a50eb8d01c4a9ef11118208be279842",
   ".claude/agents/cto-vogels.md": "1ebb7f996b34ab379efdbf986ff84d228a141a6d4de14ea7e12881a9e8ee414b",
-  ".claude/agents/devops-hightower.md": "b878799362a333ec60429f484dfb71a9acc0fc1dac01ece82b2349009bc15a86",
+  ".claude/agents/devops-hightower.md": "866de81ead4b03c109148f0d5c8242f0191ac589f4588c7da204c0c401a7b606",
   ".claude/agents/fullstack-dhh.md": "eb0f38a3deb7bc114fb019750bc25a2a69697b033a673f6e2128c55b12161a4c",
   ".claude/agents/interaction-cooper.md": "5cea25452ad088f74219b933aa1991f2b6e80f0555854fb0e87dfb05099303d2",
   ".claude/agents/marketing-godin.md": "57022054cf4a10653f9ef22f17eed9be884f26611ff26a6b4a4eef1fe13d7f33",
@@ -15,7 +15,7 @@
   ".claude/agents/sales-ross.md": "1abba59b58e42bc2193de192e9a9ee1db3d381c4ed684ea2bc19c0753723ffd1",
   ".claude/agents/ui-duarte.md": "30a8c4cb83b13123f1b2d076911bf45df5ce5a3068f934a30f8c4a833710194a",
   "docs/windows-setup.md": "03149c7fd0c43149e934c8d1c7564d057d03b31846c26192169bbbc763cdc078",
-  "CLAUDE.md": "ce400bcacf28f4c47eaa2b35d917fc53621d7718d6da563d474dd1d0dc74549a",
+  "CLAUDE.md": "115e05798e5b2a4fff1a1889512a718bc89d06733fbe7c6f00f814492305e09a",
   "ENGINE_ADAPTERS.md": "411625af622a98dd502e0928f274827fa9cd090ef4259bcb63b85337845fca10",
   "docs/usage-governance.md": "d10069939325b85e77f9f26baa05aa0033a706453e3a059996226d0968175b17",
   "docs/troubleshooting.md": "61bce1a6823516202f878ab0db8c25c90c2bb09b3e1cdeaaede6fb7b2a714937"

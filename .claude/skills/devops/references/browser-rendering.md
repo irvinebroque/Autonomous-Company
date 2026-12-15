@@ -4,13 +4,21 @@ Headless browser automation with Puppeteer/Playwright on Cloudflare Workers.
 
 ## Setup
 
-**wrangler.toml:**
-```toml
-name = "browser-worker"
-main = "src/index.ts"
-compatibility_date = "2024-01-01"
+**[`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):**
+```typescript
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
-browser = { binding = "MYBROWSER" }
+export default defineConfig({
+	worker: {
+		name: "browser-worker",
+		entrypoint,
+		compatibilityDate: "2026-11-27",
+		env: {
+			MYBROWSER: bindings.browser(),
+		},
+	},
+});
 ```
 
 ## Basic Screenshot Worker

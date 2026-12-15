@@ -138,8 +138,11 @@ cf init my-worker && cd my-worker  # Scaffold and enter a new Worker project
 ```
 
 ### Core Commands
+
+For static-only sites without a supported build tool, use the site’s own build and local preview commands. Even after `cf init .`, pass the output directory to `cf deploy ./dist` or `cf previews deploy ./dist` (replace `dist` with the actual output).
+
 ```bash
-# Development
+# Development with a configured framework or bundler
 cf dev                           # Local dev server (Local Explorer at /cdn-cgi/local/explorer)
 cf dev --port 8788               # Custom local port
 
@@ -147,7 +150,6 @@ cf dev --port 8788               # Custom local port
 cf build                         # Build to .cloudflare/output/v1/
 cf deploy                        # Build and deploy to production
 cf deploy --dry-run              # Build and validate without uploading
-cf deploy ./dist                 # Alternative for static-only projects without a Worker entrypoint
 cf previews deploy               # Deploy a Worker Preview for the current branch
 
 # CI / Prebuilt Deploy (with CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID)
